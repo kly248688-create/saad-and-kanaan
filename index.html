@@ -14,6 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- مكتبة تحويل الجدول إلى صورة جاهزة للمشاركة -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -27,9 +29,8 @@
       --kanaan-border: #ddd6fe;
       --text: #1e293b;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --warning-bg: #fef9c3;
-      --warning-border: #fde047;
       --warning-text: #854d0e;
     }
 
@@ -47,10 +48,11 @@
       padding-bottom: 32px;
     }
 
+    /* الهيدر العلوي */
     .topbar {
       background: var(--header);
       color: #fff;
-      padding: 14px 16px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -72,20 +74,21 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      border: none;
+      border: 1.5px solid rgba(255,255,255,0.25);
       padding: 6px 14px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-weight: 800;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
     .user-switch.saad { background: var(--saad); color: #fff; }
     .user-switch.kanaan { background: var(--kanaan); color: #fff; }
 
+    /* شريط المزامنة */
     .sync-bar {
       padding: 6px 16px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-align: center;
       display: flex;
@@ -115,196 +118,389 @@
     .card {
       background: var(--card);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      border: 1px solid var(--border);
+      border: 1px solid #e2e8f0;
     }
 
-    .card-title {
-      font-size: 1rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--header);
+    /* شريط اختيار الشهر والسنة المدمج */
+    .period-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 10px;
     }
-
-    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .filter-box label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 
     select, input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid #cbd5e1;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       background: #fff;
       color: var(--text);
       outline: none;
     }
 
-    .summary-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .sum-box { padding: 14px 10px; border-radius: 14px; text-align: center; color: #fff; }
-    .sum-box.saad { background: linear-gradient(135deg, #0284c7, #0369a1); }
-    .sum-box.kanaan { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-    .sum-box .label { font-size: 0.85rem; opacity: 0.92; margin-bottom: 4px; }
-    .sum-box .val { font-size: 1.25rem; font-weight: 800; direction: ltr; }
-
-    .diff-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--warning-bg);
-      border: 1px solid var(--warning-border);
-      color: var(--warning-text);
-      font-size: 0.88rem;
-      font-weight: 700;
-      text-align: center;
+    select:focus, input:focus {
+      border-color: var(--saad);
     }
 
-    .diff-banner.equal { background: #dcfce7; border-color: #86efac; color: #166534; }
-
-    .active-recorder {
-      padding: 10px;
+    /* بطاقة تسجيل السحب */
+    .recorder-banner {
+      padding: 10px 12px;
       border-radius: 10px;
       text-align: center;
       font-weight: 800;
       font-size: 0.95rem;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .recorder-banner.saad {
+      background: var(--saad-light);
+      color: #0369a1;
+      border: 1.5px solid var(--saad-border);
+    }
+
+    .recorder-banner.kanaan {
+      background: var(--kanaan-light);
+      color: #5b21b6;
+      border: 1.5px solid var(--kanaan-border);
+    }
+
+    .change-btn-small {
+      background: #fff;
+      border: 1px solid currentColor;
+      color: inherit;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .active-recorder.saad { background: var(--saad-light); color: var(--saad); border: 1px solid var(--saad-border); }
-    .active-recorder.kanaan { background: var(--kanaan-light); color: var(--kanaan); border: 1px solid var(--kanaan-border); }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-    .form-stack { display: flex; flex-direction: column; gap: 10px; }
-    .btn-primary { background: #1d4ed8; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .btn-primary {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-    .profit-result { margin-top: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: none; }
-    .profit-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.9rem; font-weight: 700; }
-    .profit-row:not(:last-child) { border-bottom: 1px dashed var(--border); }
+    .btn-primary:active {
+      opacity: 0.9;
+    }
 
-    .report-table-wrap { border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .report-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .report-table th { padding: 10px 6px; font-size: 0.95rem; font-weight: 800; text-align: center; color: #fff; }
-    .report-table th.th-saad { background: var(--saad); border-left: 1px solid rgba(255,255,255,0.2); }
-    .report-table th.th-kanaan { background: var(--kanaan); }
-    .report-table td { vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    .report-table td.col-saad { background: #f8fcff; border-left: 1.5px solid var(--border); }
-    .report-table td.col-kanaan { background: #fbf9ff; }
+    /* منطقة الجدول القابل للتصوير (Word-like Table) */
+    .word-sheet {
+      background: #ffffff;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
+    }
 
-    .tx-item { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; margin-bottom: 7px; }
-    .tx-item:last-child { margin-bottom: 0; }
-    .tx-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .tx-amount { font-weight: 800; font-size: 0.92rem; }
-    .col-saad .tx-amount { color: var(--saad); }
-    .col-kanaan .tx-amount { color: var(--kanaan); }
-    .tx-del { background: #fee2e2; color: #dc2626; border: none; width: 22px; height: 22px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
-    .tx-note { font-size: 0.78rem; color: var(--text); margin-top: 3px; word-break: break-word; }
-    .tx-time { font-size: 0.7rem; color: var(--muted); margin-top: 3px; direction: ltr; text-align: right; }
-    .empty-col { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px 4px; }
+    .sheet-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 12px;
+      text-align: center;
+      border-bottom: 2px solid #334155;
+    }
 
-    .total-row td { padding: 10px 6px; text-align: center; font-weight: 800; font-size: 0.92rem; border-bottom: none; }
-    .total-row td.tot-saad { background: var(--saad-light); color: #0369a1; border-left: 1.5px solid var(--border); }
-    .total-row td.tot-kanaan { background: var(--kanaan-light); color: #5b21b6; }
+    .sheet-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
 
-    .table-diff-footer { padding: 11px 10px; text-align: center; font-weight: 800; font-size: 0.9rem; background: var(--warning-bg); color: var(--warning-text); border-top: 1.5px solid var(--warning-border); }
-    .table-diff-footer.equal { background: #dcfce7; color: #166534; border-top-color: #86efac; }
+    .sheet-sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
 
-    .btn-whatsapp { background: #16a34a; color: #fff; border: none; width: 100%; padding: 12px; border-radius: 12px; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+    .word-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .word-table th {
+      padding: 10px 6px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+      border-bottom: 2px solid #334155;
+    }
+
+    .word-table th.th-saad {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-left: 2px solid #334155;
+    }
+
+    .word-table th.th-kanaan {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .word-table td {
+      vertical-align: top;
+      padding: 8px 6px;
+      border-bottom: 2px solid #334155;
+    }
+
+    .word-table td.col-saad {
+      border-left: 2px solid #334155;
+      background: #ffffff;
+    }
+
+    .word-table td.col-kanaan {
+      background: #ffffff;
+    }
+
+    .tx-row {
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 6px 4px;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .tx-del {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tx-note {
+      font-size: 0.78rem;
+      color: #334155;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .tx-time {
+      font-size: 0.68rem;
+      color: #64748b;
+      margin-top: 2px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .empty-col {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      padding: 20px 4px;
+    }
+
+    /* صف المجموع */
+    .total-row td {
+      padding: 10px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      border-bottom: 2px solid #334155;
+    }
+
+    .total-row td.tot-saad {
+      border-left: 2px solid #334155;
+      color: #0369a1;
+    }
+
+    .total-row td.tot-kanaan {
+      color: #5b21b6;
+    }
+
+    /* صف الفارق النهائي داخل الجدول */
+    .diff-row-box {
+      padding: 11px 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .diff-row-box.equal {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* أزرار التصدير والمشاركة */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-img {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* نافذة تأكيد التبديل لمنع اللمس بالخطأ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--header);
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-confirm {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
+  <!-- الهيدر العلوي -->
   <header class="topbar">
     <div class="brand">📚 مدراء مكتبة وطن</div>
-    <button id="userSwitchBtn" class="user-switch kanaan" onclick="toggleUser()">
+    <button id="userSwitchBtn" class="user-switch kanaan" onclick="askToggleUser()">
       <span id="userSwitchText">كنعان</span> ⇄
     </button>
   </header>
 
+  <!-- شريط المزامنة الحية -->
   <div id="syncBar" class="sync-bar syncing">
     <span class="dot"></span>
-    <span id="syncText">جاري الاتصال بالمزامنة السحابية...</span>
+    <span id="syncText">جاري الاتصال بالمزامنة...</span>
   </div>
 
   <main class="container">
-    <section class="card">
-      <div class="card-title">
-        <span>📅 تحديد الشهر والسنة</span>
-        <span id="periodBadge" style="font-size: 0.8rem; color: var(--saad);"></span>
-      </div>
-      <div class="filter-grid">
-        <div class="filter-box">
-          <label for="monthSelect">الشهر</label>
-          <select id="monthSelect" onchange="onPeriodChange()"></select>
-        </div>
-        <div class="filter-box">
-          <label for="yearSelect">السنة</label>
-          <select id="yearSelect" onchange="onPeriodChange()"></select>
-        </div>
-      </div>
-    </section>
 
-    <section class="card">
-      <div class="card-title">
-        <span>ملخص السحوبات المشتركة</span>
-        <button onclick="manualRefresh()" style="background:none; border:none; color:var(--saad); font-weight:700; font-size:0.82rem; cursor:pointer;">تحديث الآن ↻</button>
-      </div>
-      <div class="summary-boxes">
-        <div class="sum-box saad">
-          <div class="label">سحوبات سعد</div>
-          <div class="val" id="saadSumTop">0 د.ع</div>
-        </div>
-        <div class="sum-box kanaan">
-          <div class="label">سحوبات كنعان</div>
-          <div class="val" id="kanaanSumTop">0 د.ع</div>
-        </div>
-      </div>
-      <div id="topDiffBanner" class="diff-banner equal">السحوبات متساوية حالياً (0 د.ع)</div>
-    </section>
+    <!-- اختيار الشهر والسنة -->
+    <div class="period-bar">
+      <select id="monthSelect" onchange="onPeriodChange()"></select>
+      <select id="yearSelect" onchange="onPeriodChange()"></select>
+    </div>
 
+    <!-- تسجيل سحب جديد -->
     <section class="card">
-      <div class="card-title"><span>تسجيل سحب جديد</span></div>
-      <div id="activeRecorderBox" class="active-recorder kanaan" onclick="toggleUser()">
-        التسجيل باسم: كنعان (اضغط للتبديل)
+      <div id="recorderBanner" class="recorder-banner kanaan">
+        <span id="recorderLabel">التسجيل الحالي باسم: كنعان</span>
+        <button class="change-btn-small" onclick="askToggleUser()">تبديل</button>
       </div>
       <div class="form-stack">
-        <input type="text" id="amountInput" inputmode="numeric" placeholder="المبلغ بالدينار (مثلاً: 40,000)" oninput="formatAmountInput(this)" />
-        <input type="text" id="noteInput" placeholder="ملاحظة (اختياري: مصرف، فاتورة، إلخ)" />
-        <button class="btn-primary" onclick="addTransaction()">+ إضافة ومزامنة السحب</button>
+        <input type="text" id="amountInput" inputmode="numeric" placeholder="أدخل المبلغ بالدينار (مثلاً: 25,000)" oninput="formatAmountInput(this)" />
+        <input type="text" id="noteInput" placeholder="البيان / الملاحظة (اختياري)" />
+        <button class="btn-primary" onclick="addTransaction()">+ تسجيل ومزامنة السحب</button>
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-title"><span>🧮 حاسبة أرباح رأس الشهر</span></div>
-      <input type="text" id="profitInput" inputmode="numeric" placeholder="اكتب صافي ربح المكتبة لهذا الشهر" oninput="onProfitInput(this)" />
-      <div id="profitResultBox" class="profit-result">
-        <div class="profit-row">
-          <span>حصة كل شريك الأساسية (50%):</span>
-          <span id="halfProfitVal" style="color: var(--header);">0 د.ع</span>
+    <!-- الجدول الرسمي (بتصميم جدول الوورد) -->
+    <section class="card" style="padding: 12px;">
+      <div id="captureArea" class="word-sheet">
+        <div class="sheet-header">
+          <div class="sheet-title">كشف سحوبات مكتبة وطن</div>
+          <div class="sheet-sub" id="sheetPeriodLabel"></div>
         </div>
-        <div class="profit-row">
-          <span>صافي المستحق لـ <strong style="color:var(--saad)">سعد</strong> بعد التسوية:</span>
-          <span id="saadNetProfit" style="color: var(--saad); font-size:1rem;">0 د.ع</span>
-        </div>
-        <div class="profit-row">
-          <span>صافي المستحق لـ <strong style="color:var(--kanaan)">كنعان</strong> بعد التسوية:</span>
-          <span id="kanaanNetProfit" style="color: var(--kanaan); font-size:1rem;">0 د.ع</span>
-        </div>
-      </div>
-    </section>
 
-    <section class="card">
-      <div class="card-title">
-        <span>📊 جدول السحوبات المقارن</span>
-        <span id="txCountBadge" style="font-size: 0.8rem; color: var(--muted);">0 عملية</span>
-      </div>
-
-      <div class="report-table-wrap">
-        <table class="report-table">
+        <table class="word-table">
           <thead>
             <tr>
               <th class="th-saad">سعد</th>
@@ -317,23 +513,44 @@
               <td class="col-kanaan" id="kanaanListCol"><div class="empty-col">لا توجد سحوبات</div></td>
             </tr>
             <tr class="total-row">
-              <td class="tot-saad">مجموع سعد<br><span id="saadTableTotal">0 د.ع</span></td>
-              <td class="tot-kanaan">مجموع كنعان<br><span id="kanaanTableTotal">0 د.ع</span></td>
+              <td class="tot-saad">المجموع: <span id="saadTableTotal">0 د.ع</span></td>
+              <td class="tot-kanaan">المجموع: <span id="kanaanTableTotal">0 د.ع</span></td>
             </tr>
           </tbody>
         </table>
-        <div id="tableDiffFooter" class="table-diff-footer equal">السحوبات متساوية (0 د.ع)</div>
+
+        <div id="tableDiffFooter" class="diff-row-box equal">
+          السحوبات متساوية (0 د.ع)
+        </div>
+      </div>
+
+      <!-- أزرار حفظ الجدول كصورة أو مشاركته -->
+      <div class="actions-grid">
+        <button class="btn-img" onclick="downloadTableImage()">🖼️ حفظ الجدول كصورة</button>
+        <button class="btn-wa" onclick="shareWhatsApp()">📲 إرسال واتساب</button>
       </div>
     </section>
 
-    <button class="btn-whatsapp" onclick="shareWhatsApp()">📲 مشاركة تقرير الشهر عبر واتساب</button>
   </main>
 
+  <!-- نافذة تأكيد التبديل بين سعد وكنعان -->
+  <div id="confirmModal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">تأكيد تبديل الحساب</div>
+      <div class="modal-desc" id="modalMessage"></div>
+      <div class="modal-btns">
+        <button class="btn-confirm" id="confirmSwitchBtn" onclick="confirmToggleUser()">نعم، بدّل الآن</button>
+        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // توليد أيقونة التطبيق وملف Manifest تلقائياً لتفعيل التثبيت المستقل في كروم
+    // إعداد أيقونة التطبيق وملف PWA
     (function setupPWA() {
       const canvas = document.createElement("canvas");
       canvas.width = 512;
@@ -392,8 +609,7 @@
     let selectedYear = new Date().getFullYear();
     let selectedMonth = new Date().getMonth() + 1;
     let currentRef = null;
-    let currentData = { transactions: {}, profit: 0 };
-    let profitSaveTimer = null;
+    let currentData = { transactions: {} };
 
     function initSelectors() {
       const mSel = document.getElementById("monthSelect");
@@ -416,26 +632,45 @@
       listenToPeriod();
     }
 
-    function toggleUser() {
+    // طلب تأكيد قبل التبديل لمنع الخطأ
+    function askToggleUser() {
+      const targetName = currentUser === "saad" ? "كنعان" : "سعد";
+      const modal = document.getElementById("confirmModal");
+      const msg = document.getElementById("modalMessage");
+      const confirmBtn = document.getElementById("confirmSwitchBtn");
+
+      msg.innerHTML = `أنت تسجل حالياً باسم <strong>${currentUser === "saad" ? "سعد" : "كنعان"}</strong>.<br>هل تريد التبديل إلى حساب <strong>${targetName}</strong>؟`;
+      confirmBtn.style.background = targetName === "سعد" ? "#0284c7" : "#7c3aed";
+      modal.style.display = "flex";
+    }
+
+    function confirmToggleUser() {
       currentUser = currentUser === "saad" ? "kanaan" : "saad";
       localStorage.setItem("watan_user", currentUser);
       updateUserUI();
+      closeModal();
+    }
+
+    function closeModal() {
+      document.getElementById("confirmModal").style.display = "none";
     }
 
     function updateUserUI() {
       const btn = document.getElementById("userSwitchBtn");
       const btnTxt = document.getElementById("userSwitchText");
-      const recBox = document.getElementById("activeRecorderBox");
+      const banner = document.getElementById("recorderBanner");
+      const label = document.getElementById("recorderLabel");
+
       if (currentUser === "saad") {
         btn.className = "user-switch saad";
         btnTxt.textContent = "سعد";
-        recBox.className = "active-recorder saad";
-        recBox.textContent = "التسجيل باسم: سعد (اضغط للتبديل إلى كنعان)";
+        banner.className = "recorder-banner saad";
+        label.textContent = "التسجيل الحالي باسم: سعد";
       } else {
         btn.className = "user-switch kanaan";
         btnTxt.textContent = "كنعان";
-        recBox.className = "active-recorder kanaan";
-        recBox.textContent = "التسجيل باسم: كنعان (اضغط للتبديل إلى سعد)";
+        banner.className = "recorder-banner kanaan";
+        label.textContent = "التسجيل الحالي باسم: كنعان";
       }
     }
 
@@ -463,39 +698,24 @@
 
     function listenToPeriod() {
       const key = getPeriodKey();
-      document.getElementById("periodBadge").textContent = `${MONTHS[selectedMonth - 1]} ${selectedYear}`;
+      document.getElementById("sheetPeriodLabel").textContent = `${MONTHS[selectedMonth - 1]} - ${selectedYear}`;
       if (currentRef) currentRef.off();
       currentRef = db.ref(`periods/${key}`);
 
       const cached = localStorage.getItem(`watan_cache_${key}`);
       if (cached) {
-        try { currentData = JSON.parse(cached); renderAll(); } catch (e) {}
+        try { currentData = JSON.parse(cached); renderTable(); } catch (e) {}
       } else {
-        currentData = { transactions: {}, profit: 0 };
-        renderAll();
+        currentData = { transactions: {} };
+        renderTable();
       }
 
       currentRef.on("value", (snapshot) => {
         const val = snapshot.val() || {};
-        currentData = {
-          transactions: val.transactions || {},
-          profit: Number(val.profit) || 0
-        };
+        currentData = { transactions: val.transactions || {} };
         localStorage.setItem(`watan_cache_${key}`, JSON.stringify(currentData));
-        renderAll();
+        renderTable();
       });
-    }
-
-    function manualRefresh() {
-      const bar = document.getElementById("syncBar");
-      const txt = document.getElementById("syncText");
-      bar.className = "sync-bar syncing";
-      txt.textContent = "جاري تحديث البيانات...";
-      listenToPeriod();
-      setTimeout(() => {
-        bar.className = "sync-bar online";
-        txt.textContent = "تم التحديث والمزامنة ✓";
-      }, 600);
     }
 
     function formatAmountInput(el) {
@@ -515,7 +735,7 @@
       const minutes = String(d.getMinutes()).padStart(2, "0");
       const ampm = hours >= 12 ? "PM" : "AM";
       hours = hours % 12 || 12;
-      return `${day} ${monthName} - ${hours}:${minutes} ${ampm}`;
+      return `${day} ${monthName} | ${hours}:${minutes} ${ampm}`;
     }
 
     function addTransaction() {
@@ -543,18 +763,7 @@
       db.ref(`periods/${getPeriodKey()}/transactions/${txId}`).remove();
     }
 
-    function onProfitInput(el) {
-      formatAmountInput(el);
-      const profit = Number(el.value.replace(/[^\d]/g, "")) || 0;
-      currentData.profit = profit;
-      renderAll(true);
-      clearTimeout(profitSaveTimer);
-      profitSaveTimer = setTimeout(() => {
-        db.ref(`periods/${getPeriodKey()}/profit`).set(profit);
-      }, 400);
-    }
-
-    function renderAll(skipProfitInputUpdate = false) {
+    function renderTable() {
       const txs = currentData.transactions || {};
       const saadList = [];
       const kanaanList = [];
@@ -566,42 +775,19 @@
         else kanaanList.push(entry);
       });
 
-      saadList.sort((a, b) => b.timestamp - a.timestamp);
-      kanaanList.sort((a, b) => b.timestamp - a.timestamp);
+      saadList.sort((a, b) => a.timestamp - b.timestamp);
+      kanaanList.sort((a, b) => a.timestamp - b.timestamp);
 
       const saadTotal = saadList.reduce((sum, x) => sum + Number(x.amount || 0), 0);
       const kanaanTotal = kanaanList.reduce((sum, x) => sum + Number(x.amount || 0), 0);
       const diff = Math.abs(saadTotal - kanaanTotal);
 
-      document.getElementById("saadSumTop").textContent = formatIQD(saadTotal);
-      document.getElementById("kanaanSumTop").textContent = formatIQD(kanaanTotal);
-
-      const topBanner = document.getElementById("topDiffBanner");
-      const tableFooter = document.getElementById("tableDiffFooter");
-
-      if (saadTotal > kanaanTotal) {
-        topBanner.textContent = `⚠️ سعد ساحب أكثر بمقدار ${formatIQD(diff)} (تُضاف لحصة كنعان رأس الشهر)`;
-        topBanner.className = "diff-banner";
-        tableFooter.textContent = `الفارق: سعد ماخذ أكثر بـ ${formatIQD(diff)}`;
-        tableFooter.className = "table-diff-footer";
-      } else if (kanaanTotal > saadTotal) {
-        topBanner.textContent = `⚠️ كنعان ساحب أكثر بمقدار ${formatIQD(diff)} (تُضاف لحصة سعد رأس الشهر)`;
-        topBanner.className = "diff-banner";
-        tableFooter.textContent = `الفارق: كنعان ماخذ أكثر بـ ${formatIQD(diff)}`;
-        tableFooter.className = "table-diff-footer";
-      } else {
-        topBanner.textContent = `✓ السحوبات متساوية تماماً (${formatIQD(0)})`;
-        topBanner.className = "diff-banner equal";
-        tableFooter.textContent = "السحوبات متساوية (0 د.ع)";
-        tableFooter.className = "table-diff-footer equal";
-      }
-
       const saadCol = document.getElementById("saadListCol");
       saadCol.innerHTML = saadList.length === 0 ? `<div class="empty-col">لا توجد سحوبات</div>` : saadList.map(tx => `
-        <div class="tx-item">
+        <div class="tx-row">
           <div class="tx-top">
             <span class="tx-amount">${formatIQD(tx.amount)}</span>
-            <button class="tx-del" onclick="deleteTransaction('${tx.id}')">✕</button>
+            <button class="tx-del" data-html2canvas-ignore="true" onclick="deleteTransaction('${tx.id}')">✕</button>
           </div>
           ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ""}
           <div class="tx-time">${format12HourDate(tx.timestamp)}</div>
@@ -610,10 +796,10 @@
 
       const kanaanCol = document.getElementById("kanaanListCol");
       kanaanCol.innerHTML = kanaanList.length === 0 ? `<div class="empty-col">لا توجد سحوبات</div>` : kanaanList.map(tx => `
-        <div class="tx-item">
+        <div class="tx-row">
           <div class="tx-top">
             <span class="tx-amount">${formatIQD(tx.amount)}</span>
-            <button class="tx-del" onclick="deleteTransaction('${tx.id}')">✕</button>
+            <button class="tx-del" data-html2canvas-ignore="true" onclick="deleteTransaction('${tx.id}')">✕</button>
           </div>
           ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ""}
           <div class="tx-time">${format12HourDate(tx.timestamp)}</div>
@@ -622,26 +808,36 @@
 
       document.getElementById("saadTableTotal").textContent = formatIQD(saadTotal);
       document.getElementById("kanaanTableTotal").textContent = formatIQD(kanaanTotal);
-      document.getElementById("txCountBadge").textContent = `${saadList.length + kanaanList.length} عملية`;
 
-      const profit = Number(currentData.profit) || 0;
-      const profitInp = document.getElementById("profitInput");
-      if (!skipProfitInputUpdate) profitInp.value = profit > 0 ? profit.toLocaleString("en-US") : "";
-
-      const resBox = document.getElementById("profitResultBox");
-      if (profit > 0) {
-        resBox.style.display = "block";
-        const fairShare = (profit + saadTotal + kanaanTotal) / 2;
-        document.getElementById("halfProfitVal").textContent = formatIQD(profit / 2);
-        document.getElementById("saadNetProfit").textContent = formatIQD(fairShare - saadTotal);
-        document.getElementById("kanaanNetProfit").textContent = formatIQD(fairShare - kanaanTotal);
+      const tableFooter = document.getElementById("tableDiffFooter");
+      if (saadTotal > kanaanTotal) {
+        tableFooter.textContent = `الفارق: سعد ساحب أكثر بمقدار ${formatIQD(diff)}`;
+        tableFooter.className = "diff-row-box";
+      } else if (kanaanTotal > saadTotal) {
+        tableFooter.textContent = `الفارق: كنعان ساحب أكثر بمقدار ${formatIQD(diff)}`;
+        tableFooter.className = "diff-row-box";
       } else {
-        resBox.style.display = "none";
+        tableFooter.textContent = "السحوبات متساوية (0 د.ع)";
+        tableFooter.className = "diff-row-box equal";
       }
     }
 
     function escapeHtml(str) {
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // تحويل الجدول إلى صورة نظيفة (بدون أزرار الحذف الحمراء) وحفظها أو مشاركتها
+    async function downloadTableImage() {
+      const area = document.getElementById("captureArea");
+      try {
+        const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
+        const link = document.createElement("a");
+        link.download = `كشف-مكتبة-وطن-${getPeriodKey()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } catch (e) {
+        alert("تعذر حفظ الصورة، يمكنك أخذ لقطة شاشة للجدول مباشرة.");
+      }
     }
 
     function shareWhatsApp() {
@@ -657,18 +853,14 @@
       const diff = Math.abs(saadTotal - kanaanTotal);
 
       let diffLine = "السحوبات متساوية (0 د.ع)";
-      if (saadTotal > kanaanTotal) diffLine = `سعد ماخذ أكثر بمقدار: ${formatIQD(diff)}`;
-      else if (kanaanTotal > saadTotal) diffLine = `كنعان ماخذ أكثر بمقدار: ${formatIQD(diff)}`;
+      if (saadTotal > kanaanTotal) diffLine = `سعد ساحب أكثر بمقدار: ${formatIQD(diff)}`;
+      else if (kanaanTotal > saadTotal) diffLine = `كنعان ساحب أكثر بمقدار: ${formatIQD(diff)}`;
 
-      let msg = `📚 *تقرير سحوبات مكتبة وطن*\n📅 *الفترة:* ${MONTHS[selectedMonth - 1]} ${selectedYear}\n━━━━━━━━━━━━━━\n`;
-      msg += `🔹 *مجموع سحوبات سعد:* ${formatIQD(saadTotal)} (${saadList.length} عملية)\n`;
-      msg += `🔸 *مجموع سحوبات كنعان:* ${formatIQD(kanaanTotal)} (${kanaanList.length} عملية)\n⚖️ *${diffLine}*\n`;
+      let msg = `📚 *كشف سحوبات مكتبة وطن*\n📅 *الفترة:* ${MONTHS[selectedMonth - 1]} ${selectedYear}\n━━━━━━━━━━━━━━\n`;
+      msg += `🔹 *مجموع سعد:* ${formatIQD(saadTotal)}\n`;
+      msg += `🔸 *مجموع كنعان:* ${formatIQD(kanaanTotal)}\n`;
+      msg += `⚖️ *${diffLine}*`;
 
-      const profit = Number(currentData.profit) || 0;
-      if (profit > 0) {
-        const fairShare = (profit + saadTotal + kanaanTotal) / 2;
-        msg += `━━━━━━━━━━━━━━\n💰 *صافي ربح الشهر:* ${formatIQD(profit)}\n✅ *المستحق لسعد:* ${formatIQD(fairShare - saadTotal)}\n✅ *المستحق لكنعان:* ${formatIQD(fairShare - kanaanTotal)}\n`;
-      }
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
