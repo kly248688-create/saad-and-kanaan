@@ -115,6 +115,75 @@
       background: linear-gradient(135deg, #7c3aed, #6d28d9);
     }
 
+    /* مربع إدخال الرمز السري */
+    .pin-box {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pin-label {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #38bdf8;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-align: center;
+      direction: ltr;
+      letter-spacing: 3px;
+      outline: none;
+    }
+
+    .pin-error {
+      color: #fca5a5;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .pin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 10px;
+    }
+
+    .pin-back {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pin-submit {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* الهيدر العلوي */
     .topbar {
       background: var(--header);
@@ -450,10 +519,21 @@
   <div id="loginScreen" class="login-screen">
     <div class="login-logo">📚</div>
     <div class="login-title">مدراء مكتبة وطن</div>
-    <div class="login-question">أنت سعد لو كنعان؟</div>
-    <div class="login-choices">
-      <button class="choice-btn saad" onclick="selectAccount('saad')">👤 الدخول باسم سعد</button>
-      <button class="choice-btn kanaan" onclick="selectAccount('kanaan')">👤 الدخول باسم كنعان</button>
+    <div class="login-question" id="loginSubtitle">أنت سعد لو كنعان؟</div>
+
+    <div class="login-choices" id="loginChoices">
+      <button class="choice-btn saad" onclick="promptPin('saad')">👤 الدخول باسم سعد</button>
+      <button class="choice-btn kanaan" onclick="promptPin('kanaan')">👤 الدخول باسم كنعان</button>
+    </div>
+
+    <div class="pin-box" id="pinBox">
+      <div class="pin-label" id="pinLabel">أدخل الرمز السري</div>
+      <input type="password" id="pinInput" class="pin-input" placeholder="•••••" autocomplete="off" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <div class="pin-error" id="pinError">الرمز السري غير صحيح، حاول مرة أخرى</div>
+      <div class="pin-actions">
+        <button class="pin-back" onclick="cancelPin()">رجوع</button>
+        <button class="pin-submit" onclick="verifyPin()">دخول ✓</button>
+      </div>
     </div>
   </div>
 
@@ -581,6 +661,11 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    const USER_PINS = {
+      saad: "*999#",
+      kanaan: "*999*"
+    };
+
     const MONTHS = [
       "كانون الثاني (1)", "شباط (2)", "آذار (3)", "نيسان (4)",
       "أيار (5)", "حزيران (6)", "تموز (7)", "آب (8)",
@@ -588,6 +673,7 @@
     ];
 
     let currentUser = localStorage.getItem("watan_active_account") || "";
+    let pendingUser = "";
     let selectedYear = new Date().getFullYear();
     let selectedMonth = new Date().getMonth() + 1;
     let currentRef = null;
@@ -596,6 +682,7 @@
     function checkAuth() {
       const loginScreen = document.getElementById("loginScreen");
       if (!currentUser) {
+        cancelPin();
         loginScreen.style.display = "flex";
       } else {
         loginScreen.style.display = "none";
@@ -603,8 +690,41 @@
       }
     }
 
+    function promptPin(user) {
+      pendingUser = user;
+      document.getElementById("loginChoices").style.display = "none";
+      document.getElementById("loginSubtitle").textContent = user === "saad" ? "الدخول بحساب سعد" : "الدخول بحساب كنعان";
+      document.getElementById("pinLabel").textContent = user === "saad" ? "أدخل الرمز السري الخاص بـ سعد:" : "أدخل الرمز السري الخاص بـ كنعان:";
+      document.getElementById("pinBox").style.display = "flex";
+      document.getElementById("pinError").style.display = "none";
+      const pinInput = document.getElementById("pinInput");
+      pinInput.value = "";
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function cancelPin() {
+      pendingUser = "";
+      document.getElementById("pinBox").style.display = "none";
+      document.getElementById("loginChoices").style.display = "flex";
+      document.getElementById("loginSubtitle").textContent = "أنت سعد لو كنعان؟";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("pinInput").value = "";
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (pendingUser && entered === USER_PINS[pendingUser]) {
+        selectAccount(pendingUser);
+      } else {
+        document.getElementById("pinError").style.display = "block";
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinInput").focus();
+      }
+    }
+
     function selectAccount(user) {
       currentUser = user;
+      pendingUser = "";
       localStorage.setItem("watan_active_account", user);
       document.getElementById("loginScreen").style.display = "none";
       updateUserUI();
@@ -614,6 +734,7 @@
     function logoutUser() {
       currentUser = "";
       localStorage.removeItem("watan_active_account");
+      cancelPin();
       document.getElementById("loginScreen").style.display = "flex";
     }
 
