@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مدراء مكتبة وطن</title>
+    <meta name="theme-color" content="#1e293b">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #1e293b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --p1: #0284c7;
+            --p2: #7c3aed;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        header {
+            background-color: var(--dark);
+            color: white;
+            padding: 18px 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        header p {
+            margin: 4px 0 0;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin: 0 0 12px;
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-box {
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .stat-p1 { background-color: var(--p1); }
+        .stat-p2 { background-color: var(--p2); }
+
+        .stat-box span {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 1.25rem;
+            margin-top: 4px;
+        }
+
+        .diff-banner {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .diff-banner.equal {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        .partner-select {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .partner-btn {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            background: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .partner-btn.active-p1 {
+            border-color: var(--p1);
+            background-color: #e0f2fe;
+            color: var(--p1);
+        }
+
+        .partner-btn.active-p2 {
+            border-color: var(--p2);
+            background-color: #f3e8ff;
+            color: var(--p2);
+        }
+
+        input, button.submit-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        input {
+            border: 1px solid #cbd5e1;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button.submit-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button.submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .profit-result {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+
+        .profit-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .profit-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            color: var(--success);
+            padding-top: 10px;
+        }
+
+        .log-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .log-item:last-child { border-bottom: none; }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .badge-p1 { background-color: var(--p1); }
+        .badge-p2 { background-color: var(--p2); }
+
+        .log-meta {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .del-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .actions-footer {
+            display: flex;
+            gap: 8px;
+        }
+
+        .secondary-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .danger-btn {
+            color: var(--danger);
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📚 مدراء مكتبة وطن</h1>
+    <p>حسابات سعد وكنعان</p>
+</header>
+
+<div class="container">
+
+    <!-- بطاقة الملخص والفارق -->
+    <div class="card">
+        <div class="card-title">
+            <span>ملخص السحوبات الحالية</span>
+            <button onclick="editNames()" style="background:none;border:none;color:var(--primary);font-size:0.8rem;cursor:pointer;">تعديل الأسماء ✎</button>
+        </div>
+        <div class="summary-grid">
+            <div class="stat-box stat-p1">
+                <span id="labelP1">سحوبات سعد</span>
+                <strong id="totalP1">0 د.ع</strong>
+            </div>
+            <div class="stat-box stat-p2">
+                <span id="labelP2">سحوبات كنعان</span>
+                <strong id="totalP2">0 د.ع</strong>
+            </div>
+        </div>
+        <div id="diffBanner" class="diff-banner equal">
+            الحساب متساوي حالياً (الفارق 0 د.ع)
+        </div>
+    </div>
+
+    <!-- بطاقة تسجيل سحب جديد -->
+    <div class="card">
+        <div class="card-title">تسجيل سحب جديد</div>
+        <div class="partner-select">
+            <button type="button" id="btnP1" class="partner-btn active-p1" onclick="selectPartner('p1')">سعد</button>
+            <button type="button" id="btnP2" class="partner-btn" onclick="selectPartner('p2')">كنعان</button>
+        </div>
+        <input type="number" id="amountInput" placeholder="المبلغ بالدينار (مثلاً: 40000)" inputmode="numeric">
+        <input type="text" id="noteInput" placeholder="ملاحظة (اختياري: مصرف، فاتورة، إلخ)">
+        <button class="submit-btn" onclick="addWithdrawal()">+ إضافة السحب</button>
+    </div>
+
+    <!-- حاسبة تصفية رأس الشهر -->
+    <div class="card">
+        <div class="card-title">🧮 حاسبة أرباح رأس الشهر</div>
+        <input type="number" id="profitInput" placeholder="اكتب صافي ربح المكتبة لهذا الشهر" oninput="calculateProfit()" inputmode="numeric">
+        <div id="profitResult" class="profit-result"></div>
+    </div>
+
+    <!-- سجل السحوبات -->
+    <div class="card">
+        <div class="card-title">سجل السحوبات</div>
+        <ul id="logList" class="log-list"></ul>
+        <div id="emptyMsg" style="text-align:center;color:var(--muted);font-size:0.9rem;padding:15px 0;">
+            لا توجد سحوبات مسجلة بعد
+        </div>
+    </div>
+
+    <!-- أزرار التحكم -->
+    <div class="actions-footer">
+        <button class="secondary-btn" onclick="shareWhatsApp()">مشاركة التقرير واتساب 📲</button>
+        <button class="secondary-btn danger-btn" onclick="resetMonth()">تصفير لشهر جديد 🔄</button>
+    </div>
+
+</div>
+
+<script>
+    let state = JSON.parse(localStorage.getItem('watan_managers_data')) || {
+        p1Name: 'سعد',
+        p2Name: 'كنعان',
+        logs: []
+    };
+
+    let selectedPartner = 'p1';
+
+    function saveState() {
+        localStorage.setItem('watan_managers_data', JSON.stringify(state));
+        render();
+    }
+
+    function formatMoney(num) {
+        return Number(num).toLocaleString('en-US') + ' د.ع';
+    }
+
+    function selectPartner(p) {
+        selectedPartner = p;
+        document.getElementById('btnP1').className = 'partner-btn' + (p === 'p1' ? ' active-p1' : '');
+        document.getElementById('btnP2').className = 'partner-btn' + (p === 'p2' ? ' active-p2' : '');
+    }
+
+    function addWithdrawal() {
+        const amountEl = document.getElementById('amountInput');
+        const noteEl = document.getElementById('noteInput');
+        const amount = parseFloat(amountEl.value);
+
+        if (!amount || amount <= 0) {
+            alert('يرجى إدخال مبلغ صحيح');
+            return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ar-IQ', { month: 'short', day: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+        state.logs.unshift({
+            id: Date.now(),
+            partner: selectedPartner,
+            amount: amount,
+            note: noteEl.value.trim(),
+            date: `${dateStr} - ${timeStr}`
+        });
+
+        amountEl.value = '';
+        noteEl.value = '';
+        saveState();
+    }
+
+    function deleteLog(id) {
+        if (confirm('حذف هذا السحب؟')) {
+            state.logs = state.logs.filter(item => item.id !== id);
+            saveState();
+        }
+    }
+
+    function editNames() {
+        const n1 = prompt('اسم الشريك الأول:', state.p1Name);
+        if (n1 && n1.trim()) state.p1Name = n1.trim();
+        const n2 = prompt('اسم الشريك الثاني:', state.p2Name);
+        if (n2 && n2.trim()) state.p2Name = n2.trim();
+        saveState();
+    }
+
+    function getTotals() {
+        let t1 = 0, t2 = 0;
+        state.logs.forEach(item => {
+            if (item.partner === 'p1') t1 += item.amount;
+            else t2 += item.amount;
+        });
+        return { t1, t2 };
+    }
+
+    function render() {
+        document.getElementById('labelP1').innerText = `سحوبات ${state.p1Name}`;
+        document.getElementById('labelP2').innerText = `سحوبات ${state.p2Name}`;
+        document.getElementById('btnP1').innerText = state.p1Name;
+        document.getElementById('btnP2').innerText = state.p2Name;
+
+        const { t1, t2 } = getTotals();
+        document.getElementById('totalP1').innerText = formatMoney(t1);
+        document.getElementById('totalP2').innerText = formatMoney(t2);
+
+        const banner = document.getElementById('diffBanner');
+        const diff = Math.abs(t1 - t2);
+
+        if (diff === 0) {
+            banner.className = 'diff-banner equal';
+            banner.innerText = 'الحساب متساوي حالياً (الفارق 0 د.ع)';
+        } else {
+            banner.className = 'diff-banner';
+            const higher = t1 > t2 ? state.p1Name : state.p2Name;
+            const lower = t1 > t2 ? state.p2Name : state.p1Name;
+            banner.innerText = `⚠️ ${higher} ساحب أكثر بـ ${formatMoney(diff)} (تُضاف لحصة ${lower} رأس الشهر)`;
+        }
+
+        const list = document.getElementById('logList');
+        const emptyMsg = document.getElementById('emptyMsg');
+        list.innerHTML = '';
+
+        if (state.logs.length === 0) {
+            emptyMsg.style.display = 'block';
+        } else {
+            emptyMsg.style.display = 'none';
+            state.logs.forEach(item => {
+                const pName = item.partner === 'p1' ? state.p1Name : state.p2Name;
+                const badgeClass = item.partner === 'p1' ? 'badge-p1' : 'badge-p2';
+                const li = document.createElement('li');
+                li.className = 'log-item';
+                li.innerHTML = `
+                    <div>
+                        <span class="badge ${badgeClass}">${pName}</span>
+                        <strong style="margin-right:6px;">${formatMoney(item.amount)}</strong>
+                        ${item.note ? `<span style="font-size:0.85rem;color:#334155;">(${item.note})</span>` : ''}
+                        <div class="log-meta">${item.date}</div>
+                    </div>
+                    <button class="del-btn" onclick="deleteLog(${item.id})">✕</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        calculateProfit();
+    }
+
+    function calculateProfit() {
+        const profit = parseFloat(document.getElementById('profitInput').value);
+        const resDiv = document.getElementById('profitResult');
+
+        if (!profit || profit <= 0) {
+            resDiv.style.display = 'none';
+            return;
+        }
+
+        const { t1, t2 } = getTotals();
+        const totalPool = profit + t1 + t2;
+        const equalShare = totalPool / 2;
+        const p1Final = equalShare - t1;
+        const p2Final = equalShare - t2;
+
+        resDiv.style.display = 'block';
+        resDiv.innerHTML = `
+            <div class="profit-row">
+                <span>مجموع الربح + السحوبات:</span>
+                <span>${formatMoney(totalPool)}</span>
+            </div>
+            <div class="profit-row">
+                <span>استحقاق كل شريك الكلي:</span>
+                <span>${formatMoney(equalShare)}</span>
+            </div>
+            <div class="profit-row">
+                <span>الصافي لـ (${state.p1Name}) يستلمه الآن:</span>
+                <span>${formatMoney(p1Final)}</span>
+            </div>
+            <div class="profit-row">
+                <span>الصافي لـ (${state.p2Name}) يستلمه الآن:</span>
+                <span>${formatMoney(p2Final)}</span>
+            </div>
+        `;
+    }
+
+    function resetMonth() {
+        if (confirm('هل أنت متأكد من تصفير جميع السحوبات وبدء شهر جديد؟')) {
+            state.logs = [];
+            document.getElementById('profitInput').value = '';
+            saveState();
+        }
+    }
+
+    function shareWhatsApp() {
+        const { t1, t2 } = getTotals();
+        const diff = Math.abs(t1 - t2);
+        const higher = t1 > t2 ? state.p1Name : state.p2Name;
+        const lower = t1 > t2 ? state.p2Name : state.p1Name;
+
+        let text = `📊 *ملخص حسابات مدراء مكتبة وطن*\n\n`;
+        text += `🔹 سحوبات ${state.p1Name}: ${formatMoney(t1)}\n`;
+        text += `🔹 سحوبات ${state.p2Name}: ${formatMoney(t2)}\n`;
+        text += `------------------\n`;
+        if (diff === 0) {
+            text += `✅ الحساب متساوي بين الشريكين.`;
+        } else {
+            text += `⚠️ الفارق: *${formatMoney(diff)}* زيادة عند (${higher}) تُعوض لـ (${lower}) عند التصفية.`;
+        }
+
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    render();
+</script>
+</body>
+</html>
