@@ -32,27 +32,97 @@
             padding-bottom: 40px;
         }
 
+        /* شاشة اختيار الهوية */
+        #loginOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.92);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 18px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .login-box h2 {
+            margin: 0 0 8px;
+            color: var(--dark);
+        }
+
+        .login-box p {
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .role-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+
+        .role-btn:active { transform: scale(0.97); }
+        .role-p1 { background-color: var(--p1); }
+        .role-p2 { background-color: var(--p2); }
+
         header {
             background-color: var(--dark);
             color: white;
-            padding: 18px 16px;
-            text-align: center;
+            padding: 14px 16px;
             position: sticky;
             top: 0;
             z-index: 10;
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         header h1 {
             margin: 0;
-            font-size: 1.35rem;
+            font-size: 1.15rem;
         }
 
-        header p {
-            margin: 4px 0 0;
-            font-size: 0.85rem;
-            color: #cbd5e1;
+        .user-pill {
+            background: rgba(255,255,255,0.15);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
+
+        .sync-bar {
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.78rem;
+            text-align: center;
+            padding: 5px;
+            font-weight: 600;
+        }
+
+        .sync-bar.syncing { background: #fef08a; color: #854d0e; }
+        .sync-bar.online { background: #dcfce7; color: #166534; }
+        .sync-bar.error { background: #fee2e2; color: #991b1b; }
 
         .container {
             max-width: 500px;
@@ -124,35 +194,17 @@
             color: #166534;
         }
 
-        .partner-select {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .partner-btn {
-            padding: 12px;
-            border: 2px solid #cbd5e1;
+        .active-user-notice {
+            padding: 10px;
             border-radius: 10px;
-            background: white;
+            font-size: 0.9rem;
             font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: 0.2s;
+            margin-bottom: 12px;
+            text-align: center;
         }
 
-        .partner-btn.active-p1 {
-            border-color: var(--p1);
-            background-color: #e0f2fe;
-            color: var(--p1);
-        }
-
-        .partner-btn.active-p2 {
-            border-color: var(--p2);
-            background-color: #f3e8ff;
-            color: var(--p2);
-        }
+        .notice-p1 { background: #e0f2fe; color: var(--p1); border: 1px solid #bae6fd; }
+        .notice-p2 { background: #f3e8ff; color: var(--p2); border: 1px solid #e9d5ff; }
 
         input, button.submit-btn {
             width: 100%;
@@ -167,9 +219,7 @@
             outline: none;
         }
 
-        input:focus {
-            border-color: var(--primary);
-        }
+        input:focus { border-color: var(--primary); }
 
         button.submit-btn {
             background-color: var(--primary);
@@ -179,8 +229,9 @@
             cursor: pointer;
         }
 
-        button.submit-btn:active {
-            transform: scale(0.98);
+        button.submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .profit-result {
@@ -211,7 +262,7 @@
             list-style: none;
             padding: 0;
             margin: 0;
-            max-height: 300px;
+            max-height: 320px;
             overflow-y: auto;
         }
 
@@ -276,26 +327,41 @@
 </head>
 <body>
 
+<!-- شاشة اختيار المستخدم -->
+<div id="loginOverlay" style="display:none;">
+    <div class="login-box">
+        <h2>📚 مدراء مكتبة وطن</h2>
+        <p>اختر اسمك لربط حسابك مع شريكك تلقائياً</p>
+        <button class="role-btn role-p1" onclick="setRole('p1')">أنا سعد</button>
+        <button class="role-btn role-p2" onclick="setRole('p2')">أنا كنعان</button>
+    </div>
+</div>
+
 <header>
     <h1>📚 مدراء مكتبة وطن</h1>
-    <p>حسابات سعد وكنعان</p>
+    <div class="user-pill" onclick="switchRole()">
+        <span id="currentUserBadge">سعد</span>
+        <span>🔄</span>
+    </div>
 </header>
+
+<div id="syncBar" class="sync-bar">جاري الاتصال بالمزامنة...</div>
 
 <div class="container">
 
     <!-- بطاقة الملخص والفارق -->
     <div class="card">
         <div class="card-title">
-            <span>ملخص السحوبات الحالية</span>
-            <button onclick="editNames()" style="background:none;border:none;color:var(--primary);font-size:0.8rem;cursor:pointer;">تعديل الأسماء ✎</button>
+            <span>ملخص السحوبات المشتركة</span>
+            <button onclick="fetchCloudData(true)" style="background:none;border:none;color:var(--primary);font-size:0.8rem;cursor:pointer;">تحديث الآن ↻</button>
         </div>
         <div class="summary-grid">
             <div class="stat-box stat-p1">
-                <span id="labelP1">سحوبات سعد</span>
+                <span>سحوبات سعد</span>
                 <strong id="totalP1">0 د.ع</strong>
             </div>
             <div class="stat-box stat-p2">
-                <span id="labelP2">سحوبات كنعان</span>
+                <span>سحوبات كنعان</span>
                 <strong id="totalP2">0 د.ع</strong>
             </div>
         </div>
@@ -307,13 +373,12 @@
     <!-- بطاقة تسجيل سحب جديد -->
     <div class="card">
         <div class="card-title">تسجيل سحب جديد</div>
-        <div class="partner-select">
-            <button type="button" id="btnP1" class="partner-btn active-p1" onclick="selectPartner('p1')">سعد</button>
-            <button type="button" id="btnP2" class="partner-btn" onclick="selectPartner('p2')">كنعان</button>
+        <div id="activeUserNotice" class="active-user-notice notice-p1">
+            التسجيل باسم: سعد
         </div>
         <input type="number" id="amountInput" placeholder="المبلغ بالدينار (مثلاً: 40000)" inputmode="numeric">
         <input type="text" id="noteInput" placeholder="ملاحظة (اختياري: مصرف، فاتورة، إلخ)">
-        <button class="submit-btn" onclick="addWithdrawal()">+ إضافة السحب</button>
+        <button id="submitBtn" class="submit-btn" onclick="addWithdrawal()">+ إضافة ومزامنة السحب</button>
     </div>
 
     <!-- حاسبة تصفية رأس الشهر -->
@@ -325,7 +390,7 @@
 
     <!-- سجل السحوبات -->
     <div class="card">
-        <div class="card-title">سجل السحوبات</div>
+        <div class="card-title">سجل السحوبات المشترك</div>
         <ul id="logList" class="log-list"></ul>
         <div id="emptyMsg" style="text-align:center;color:var(--muted);font-size:0.9rem;padding:15px 0;">
             لا توجد سحوبات مسجلة بعد
@@ -341,32 +406,104 @@
 </div>
 
 <script>
-    let state = JSON.parse(localStorage.getItem('watan_managers_data')) || {
-        p1Name: 'سعد',
-        p2Name: 'كنعان',
-        logs: []
-    };
+    // مفتاح المزامنة المشترك بين الهاتفين بدون تسجيل دخول
+    const SYNC_CHANNEL = 'watan_library_saad_kanaan_live_v1';
+    const API_URL = `https://kvdb.io/A9x7K2mP4qR8vL1nZ5wT/${SYNC_CHANNEL}`;
 
-    let selectedPartner = 'p1';
+    const NAMES = { p1: 'سعد', p2: 'كنعان' };
+    let myRole = localStorage.getItem('watan_my_role');
+    let logs = JSON.parse(localStorage.getItem('watan_cached_logs')) || [];
+    let isUpdating = false;
 
-    function saveState() {
-        localStorage.setItem('watan_managers_data', JSON.stringify(state));
-        render();
+    function checkLogin() {
+        if (!myRole) {
+            document.getElementById('loginOverlay').style.display = 'flex';
+        } else {
+            document.getElementById('loginOverlay').style.display = 'none';
+            updateRoleUI();
+        }
+    }
+
+    function setRole(role) {
+        myRole = role;
+        localStorage.setItem('watan_my_role', role);
+        document.getElementById('loginOverlay').style.display = 'none';
+        updateRoleUI();
+    }
+
+    function switchRole() {
+        document.getElementById('loginOverlay').style.display = 'flex';
+    }
+
+    function updateRoleUI() {
+        const name = NAMES[myRole] || 'سعد';
+        document.getElementById('currentUserBadge').innerText = name;
+        const notice = document.getElementById('activeUserNotice');
+        notice.innerText = `التسجيل باسم: ${name}`;
+        notice.className = 'active-user-notice ' + (myRole === 'p1' ? 'notice-p1' : 'notice-p2');
+    }
+
+    function setSyncStatus(type, msg) {
+        const bar = document.getElementById('syncBar');
+        bar.className = 'sync-bar ' + type;
+        bar.innerText = msg;
+    }
+
+    // جلب البيانات من السحابة
+    async function fetchCloudData(manual = false) {
+        if (isUpdating) return;
+        if (manual) setSyncStatus('syncing', 'جاري تحديث البيانات...');
+        try {
+            const res = await fetch(API_URL + '?t=' + Date.now());
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    logs = data;
+                    localStorage.setItem('watan_cached_logs', JSON.stringify(logs));
+                    render();
+                }
+                setSyncStatus('online', '🟢 متصل ومُزامَن بين سعد وكنعان');
+            } else if (res.status === 404) {
+                // أول تشغيل قبل وجود بيانات
+                setSyncStatus('online', '🟢 متصل وجاهز للمزامنة');
+            }
+        } catch (e) {
+            setSyncStatus('error', '⚠️ تعذر الاتصال بالإنترنت - يعرض آخر بيانات محفوظة');
+        }
+    }
+
+    // حفظ البيانات في السحابة لتظهر في الهاتف الثاني
+    async function pushCloudData(newLogs) {
+        isUpdating = true;
+        setSyncStatus('syncing', '⏳ جاري إرسال التحديث للهاتف الثاني...');
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify(newLogs)
+            });
+            if (res.ok) {
+                logs = newLogs;
+                localStorage.setItem('watan_cached_logs', JSON.stringify(logs));
+                render();
+                setSyncStatus('online', '🟢 تم الحفظ والمزامنة مع الشريك بنجاح');
+            } else {
+                alert('حدث خطأ أثناء المزامنة، تأكد من الإنترنت وحاول مرة أخرى');
+            }
+        } catch (e) {
+            alert('لا يوجد اتصال بالإنترنت للمزامنة حالياً');
+        } finally {
+            isUpdating = false;
+        }
     }
 
     function formatMoney(num) {
         return Number(num).toLocaleString('en-US') + ' د.ع';
     }
 
-    function selectPartner(p) {
-        selectedPartner = p;
-        document.getElementById('btnP1').className = 'partner-btn' + (p === 'p1' ? ' active-p1' : '');
-        document.getElementById('btnP2').className = 'partner-btn' + (p === 'p2' ? ' active-p2' : '');
-    }
-
-    function addWithdrawal() {
+    async function addWithdrawal() {
         const amountEl = document.getElementById('amountInput');
         const noteEl = document.getElementById('noteInput');
+        const btn = document.getElementById('submitBtn');
         const amount = parseFloat(amountEl.value);
 
         if (!amount || amount <= 0) {
@@ -374,41 +511,40 @@
             return;
         }
 
+        btn.disabled = true;
+        // جلب أحدث نسخة أولاً حتى لا يضيع تسجيل الشريك إذا سجل بنفس اللحظة
+        await fetchCloudData();
+
         const now = new Date();
         const dateStr = now.toLocaleDateString('ar-IQ', { month: 'short', day: 'numeric' });
         const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 
-        state.logs.unshift({
+        const updatedLogs = [{
             id: Date.now(),
-            partner: selectedPartner,
+            partner: myRole,
             amount: amount,
             note: noteEl.value.trim(),
             date: `${dateStr} - ${timeStr}`
-        });
+        }, ...logs];
+
+        await pushCloudData(updatedLogs);
 
         amountEl.value = '';
         noteEl.value = '';
-        saveState();
+        btn.disabled = false;
     }
 
-    function deleteLog(id) {
-        if (confirm('حذف هذا السحب؟')) {
-            state.logs = state.logs.filter(item => item.id !== id);
-            saveState();
+    async function deleteLog(id) {
+        if (confirm('حذف هذا السحب من كلا الهاتفين؟')) {
+            await fetchCloudData();
+            const updatedLogs = logs.filter(item => item.id !== id);
+            await pushCloudData(updatedLogs);
         }
-    }
-
-    function editNames() {
-        const n1 = prompt('اسم الشريك الأول:', state.p1Name);
-        if (n1 && n1.trim()) state.p1Name = n1.trim();
-        const n2 = prompt('اسم الشريك الثاني:', state.p2Name);
-        if (n2 && n2.trim()) state.p2Name = n2.trim();
-        saveState();
     }
 
     function getTotals() {
         let t1 = 0, t2 = 0;
-        state.logs.forEach(item => {
+        logs.forEach(item => {
             if (item.partner === 'p1') t1 += item.amount;
             else t2 += item.amount;
         });
@@ -416,11 +552,6 @@
     }
 
     function render() {
-        document.getElementById('labelP1').innerText = `سحوبات ${state.p1Name}`;
-        document.getElementById('labelP2').innerText = `سحوبات ${state.p2Name}`;
-        document.getElementById('btnP1').innerText = state.p1Name;
-        document.getElementById('btnP2').innerText = state.p2Name;
-
         const { t1, t2 } = getTotals();
         document.getElementById('totalP1').innerText = formatMoney(t1);
         document.getElementById('totalP2').innerText = formatMoney(t2);
@@ -433,8 +564,8 @@
             banner.innerText = 'الحساب متساوي حالياً (الفارق 0 د.ع)';
         } else {
             banner.className = 'diff-banner';
-            const higher = t1 > t2 ? state.p1Name : state.p2Name;
-            const lower = t1 > t2 ? state.p2Name : state.p1Name;
+            const higher = t1 > t2 ? NAMES.p1 : NAMES.p2;
+            const lower = t1 > t2 ? NAMES.p2 : NAMES.p1;
             banner.innerText = `⚠️ ${higher} ساحب أكثر بـ ${formatMoney(diff)} (تُضاف لحصة ${lower} رأس الشهر)`;
         }
 
@@ -442,12 +573,12 @@
         const emptyMsg = document.getElementById('emptyMsg');
         list.innerHTML = '';
 
-        if (state.logs.length === 0) {
+        if (logs.length === 0) {
             emptyMsg.style.display = 'block';
         } else {
             emptyMsg.style.display = 'none';
-            state.logs.forEach(item => {
-                const pName = item.partner === 'p1' ? state.p1Name : state.p2Name;
+            logs.forEach(item => {
+                const pName = NAMES[item.partner] || 'سعد';
                 const badgeClass = item.partner === 'p1' ? 'badge-p1' : 'badge-p2';
                 const li = document.createElement('li');
                 li.className = 'log-item';
@@ -493,33 +624,32 @@
                 <span>${formatMoney(equalShare)}</span>
             </div>
             <div class="profit-row">
-                <span>الصافي لـ (${state.p1Name}) يستلمه الآن:</span>
+                <span>الصافي لـ (${NAMES.p1}) يستلمه الآن:</span>
                 <span>${formatMoney(p1Final)}</span>
             </div>
             <div class="profit-row">
-                <span>الصافي لـ (${state.p2Name}) يستلمه الآن:</span>
+                <span>الصافي لـ (${NAMES.p2}) يستلمه الآن:</span>
                 <span>${formatMoney(p2Final)}</span>
             </div>
         `;
     }
 
-    function resetMonth() {
-        if (confirm('هل أنت متأكد من تصفير جميع السحوبات وبدء شهر جديد؟')) {
-            state.logs = [];
+    async function resetMonth() {
+        if (confirm('تصفير جميع السحوبات في كلا الهاتفين وبدء شهر جديد؟')) {
+            await pushCloudData([]);
             document.getElementById('profitInput').value = '';
-            saveState();
         }
     }
 
     function shareWhatsApp() {
         const { t1, t2 } = getTotals();
         const diff = Math.abs(t1 - t2);
-        const higher = t1 > t2 ? state.p1Name : state.p2Name;
-        const lower = t1 > t2 ? state.p2Name : state.p1Name;
+        const higher = t1 > t2 ? NAMES.p1 : NAMES.p2;
+        const lower = t1 > t2 ? NAMES.p2 : NAMES.p1;
 
         let text = `📊 *ملخص حسابات مدراء مكتبة وطن*\n\n`;
-        text += `🔹 سحوبات ${state.p1Name}: ${formatMoney(t1)}\n`;
-        text += `🔹 سحوبات ${state.p2Name}: ${formatMoney(t2)}\n`;
+        text += `🔹 سحوبات ${NAMES.p1}: ${formatMoney(t1)}\n`;
+        text += `🔹 سحوبات ${NAMES.p2}: ${formatMoney(t2)}\n`;
         text += `------------------\n`;
         if (diff === 0) {
             text += `✅ الحساب متساوي بين الشريكين.`;
@@ -530,7 +660,11 @@
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
+    // تشغيل التطبيق والمزامنة التلقائية كل 5 ثواني
+    checkLogin();
     render();
+    fetchCloudData();
+    setInterval(() => fetchCloudData(false), 5000);
 </script>
 </body>
 </html>
