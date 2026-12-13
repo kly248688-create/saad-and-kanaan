@@ -14,7 +14,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- مكتبة تحويل الجدول إلى صورة جاهزة للمشاركة -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
@@ -29,7 +28,6 @@
       --kanaan-border: #ddd6fe;
       --text: #1e293b;
       --muted: #64748b;
-      --border: #cbd5e1;
       --warning-bg: #fef9c3;
       --warning-text: #854d0e;
     }
@@ -46,6 +44,75 @@
       background-color: var(--bg);
       color: var(--text);
       padding-bottom: 32px;
+    }
+
+    /* شاشة اختيار الحساب (أنت سعد لو كنعان؟) */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 200;
+      text-align: center;
+    }
+
+    .login-logo {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .login-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .login-question {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      margin-bottom: 28px;
+      font-weight: 700;
+    }
+
+    .login-choices {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .choice-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      transition: transform 0.15s;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .choice-btn.saad {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+    }
+
+    .choice-btn.kanaan {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
     }
 
     /* الهيدر العلوي */
@@ -66,24 +133,28 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
     }
 
-    .user-switch {
+    /* زر تسجيل خروج بالزاوية اليسرى الفوق */
+    .logout-btn {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
-      border: 1.5px solid rgba(255,255,255,0.25);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
+      gap: 5px;
     }
 
-    .user-switch.saad { background: var(--saad); color: #fff; }
-    .user-switch.kanaan { background: var(--kanaan); color: #fff; }
+    .logout-btn:active {
+      background: #b91c1c;
+    }
 
     /* شريط المزامنة */
     .sync-bar {
@@ -123,7 +194,6 @@
       border: 1px solid #e2e8f0;
     }
 
-    /* شريط اختيار الشهر والسنة المدمج */
     .period-bar {
       display: grid;
       grid-template-columns: 1.3fr 1fr;
@@ -146,40 +216,26 @@
       border-color: var(--saad);
     }
 
-    /* بطاقة تسجيل السحب */
-    .recorder-banner {
+    /* شارة اسم المسجّل الحالي */
+    .recorder-badge {
       padding: 10px 12px;
       border-radius: 10px;
       text-align: center;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
-    .recorder-banner.saad {
+    .recorder-badge.saad {
       background: var(--saad-light);
       color: #0369a1;
       border: 1.5px solid var(--saad-border);
     }
 
-    .recorder-banner.kanaan {
+    .recorder-badge.kanaan {
       background: var(--kanaan-light);
       color: #5b21b6;
       border: 1.5px solid var(--kanaan-border);
-    }
-
-    .change-btn-small {
-      background: #fff;
-      border: 1px solid currentColor;
-      color: inherit;
-      padding: 3px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     .form-stack {
@@ -203,7 +259,7 @@
       opacity: 0.9;
     }
 
-    /* منطقة الجدول القابل للتصوير (Word-like Table) */
+    /* جدول الوورد الرسمي */
     .word-sheet {
       background: #ffffff;
       border: 2px solid #334155;
@@ -326,7 +382,6 @@
       padding: 20px 4px;
     }
 
-    /* صف المجموع */
     .total-row td {
       padding: 10px 6px;
       text-align: center;
@@ -345,7 +400,6 @@
       color: #5b21b6;
     }
 
-    /* صف الفارق النهائي داخل الجدول */
     .diff-row-box {
       padding: 11px 10px;
       text-align: center;
@@ -360,7 +414,6 @@
       color: #166534;
     }
 
-    /* أزرار التصدير والمشاركة */
     .actions-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -389,80 +442,25 @@
       font-weight: 800;
       cursor: pointer;
     }
-
-    /* نافذة تأكيد التبديل لمنع اللمس بالخطأ */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-    }
-
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-      color: var(--header);
-    }
-
-    .modal-desc {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-      line-height: 1.5;
-    }
-
-    .modal-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-confirm {
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .btn-cancel {
-      background: #e2e8f0;
-      color: #334155;
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
 
-  <!-- الهيدر العلوي -->
+  <!-- شاشة الدخول (أنت سعد لو كنعان؟) -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-logo">📚</div>
+    <div class="login-title">مدراء مكتبة وطن</div>
+    <div class="login-question">أنت سعد لو كنعان؟</div>
+    <div class="login-choices">
+      <button class="choice-btn saad" onclick="selectAccount('saad')">👤 الدخول باسم سعد</button>
+      <button class="choice-btn kanaan" onclick="selectAccount('kanaan')">👤 الدخول باسم كنعان</button>
+    </div>
+  </div>
+
+  <!-- الهيدر العلوي: العنوان يمين وزر تسجيل خروج يسار -->
   <header class="topbar">
     <div class="brand">📚 مدراء مكتبة وطن</div>
-    <button id="userSwitchBtn" class="user-switch kanaan" onclick="askToggleUser()">
-      <span id="userSwitchText">كنعان</span> ⇄
-    </button>
+    <button class="logout-btn" onclick="logoutUser()">تسجيل خروج</button>
   </header>
 
   <!-- شريط المزامنة الحية -->
@@ -481,9 +479,8 @@
 
     <!-- تسجيل سحب جديد -->
     <section class="card">
-      <div id="recorderBanner" class="recorder-banner kanaan">
-        <span id="recorderLabel">التسجيل الحالي باسم: كنعان</span>
-        <button class="change-btn-small" onclick="askToggleUser()">تبديل</button>
+      <div id="recorderBadge" class="recorder-badge saad">
+        أهلاً سعد — تسجيل سحب جديد
       </div>
       <div class="form-stack">
         <input type="text" id="amountInput" inputmode="numeric" placeholder="أدخل المبلغ بالدينار (مثلاً: 25,000)" oninput="formatAmountInput(this)" />
@@ -524,7 +521,6 @@
         </div>
       </div>
 
-      <!-- أزرار حفظ الجدول كصورة أو مشاركته -->
       <div class="actions-grid">
         <button class="btn-img" onclick="downloadTableImage()">🖼️ حفظ الجدول كصورة</button>
         <button class="btn-wa" onclick="shareWhatsApp()">📲 إرسال واتساب</button>
@@ -533,24 +529,10 @@
 
   </main>
 
-  <!-- نافذة تأكيد التبديل بين سعد وكنعان -->
-  <div id="confirmModal" class="modal-overlay" onclick="closeModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title">تأكيد تبديل الحساب</div>
-      <div class="modal-desc" id="modalMessage"></div>
-      <div class="modal-btns">
-        <button class="btn-confirm" id="confirmSwitchBtn" onclick="confirmToggleUser()">نعم، بدّل الآن</button>
-        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // إعداد أيقونة التطبيق وملف PWA
     (function setupPWA() {
       const canvas = document.createElement("canvas");
       canvas.width = 512;
@@ -605,11 +587,45 @@
       "أيلول (9)", "تشرين الأول (10)", "تشرين الثاني (11)", "كانون الأول (12)"
     ];
 
-    let currentUser = localStorage.getItem("watan_user") || "kanaan";
+    let currentUser = localStorage.getItem("watan_active_account") || "";
     let selectedYear = new Date().getFullYear();
     let selectedMonth = new Date().getMonth() + 1;
     let currentRef = null;
     let currentData = { transactions: {} };
+
+    function checkAuth() {
+      const loginScreen = document.getElementById("loginScreen");
+      if (!currentUser) {
+        loginScreen.style.display = "flex";
+      } else {
+        loginScreen.style.display = "none";
+        updateUserUI();
+      }
+    }
+
+    function selectAccount(user) {
+      currentUser = user;
+      localStorage.setItem("watan_active_account", user);
+      document.getElementById("loginScreen").style.display = "none";
+      updateUserUI();
+    }
+
+    function logoutUser() {
+      currentUser = "";
+      localStorage.removeItem("watan_active_account");
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    function updateUserUI() {
+      const badge = document.getElementById("recorderBadge");
+      if (currentUser === "saad") {
+        badge.className = "recorder-badge saad";
+        badge.textContent = "الحساب النشط: سعد (تسجيل سحب جديد)";
+      } else if (currentUser === "kanaan") {
+        badge.className = "recorder-badge kanaan";
+        badge.textContent = "الحساب النشط: كنعان (تسجيل سحب جديد)";
+      }
+    }
 
     function initSelectors() {
       const mSel = document.getElementById("monthSelect");
@@ -628,50 +644,8 @@
         if (y === selectedYear) opt.selected = true;
         ySel.appendChild(opt);
       }
-      updateUserUI();
+      checkAuth();
       listenToPeriod();
-    }
-
-    // طلب تأكيد قبل التبديل لمنع الخطأ
-    function askToggleUser() {
-      const targetName = currentUser === "saad" ? "كنعان" : "سعد";
-      const modal = document.getElementById("confirmModal");
-      const msg = document.getElementById("modalMessage");
-      const confirmBtn = document.getElementById("confirmSwitchBtn");
-
-      msg.innerHTML = `أنت تسجل حالياً باسم <strong>${currentUser === "saad" ? "سعد" : "كنعان"}</strong>.<br>هل تريد التبديل إلى حساب <strong>${targetName}</strong>؟`;
-      confirmBtn.style.background = targetName === "سعد" ? "#0284c7" : "#7c3aed";
-      modal.style.display = "flex";
-    }
-
-    function confirmToggleUser() {
-      currentUser = currentUser === "saad" ? "kanaan" : "saad";
-      localStorage.setItem("watan_user", currentUser);
-      updateUserUI();
-      closeModal();
-    }
-
-    function closeModal() {
-      document.getElementById("confirmModal").style.display = "none";
-    }
-
-    function updateUserUI() {
-      const btn = document.getElementById("userSwitchBtn");
-      const btnTxt = document.getElementById("userSwitchText");
-      const banner = document.getElementById("recorderBanner");
-      const label = document.getElementById("recorderLabel");
-
-      if (currentUser === "saad") {
-        btn.className = "user-switch saad";
-        btnTxt.textContent = "سعد";
-        banner.className = "recorder-banner saad";
-        label.textContent = "التسجيل الحالي باسم: سعد";
-      } else {
-        btn.className = "user-switch kanaan";
-        btnTxt.textContent = "كنعان";
-        banner.className = "recorder-banner kanaan";
-        label.textContent = "التسجيل الحالي باسم: كنعان";
-      }
     }
 
     db.ref(".info/connected").on("value", (snap) => {
@@ -739,6 +713,10 @@
     }
 
     function addTransaction() {
+      if (!currentUser) {
+        checkAuth();
+        return;
+      }
       const amtEl = document.getElementById("amountInput");
       const noteEl = document.getElementById("noteInput");
       const amount = Number(amtEl.value.replace(/[^\d]/g, ""));
@@ -826,7 +804,6 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // تحويل الجدول إلى صورة نظيفة (بدون أزرار الحذف الحمراء) وحفظها أو مشاركتها
     async function downloadTableImage() {
       const area = document.getElementById("captureArea");
       try {
