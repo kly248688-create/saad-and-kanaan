@@ -46,7 +46,7 @@
       padding-bottom: 32px;
     }
 
-    /* شاشة اختيار الحساب (أنت سعد لو كنعان؟) */
+    /* شاشة الدخول (أنت سعد لو كنعان؟) */
     .login-screen {
       position: fixed;
       inset: 0;
@@ -480,7 +480,7 @@
     <!-- تسجيل سحب جديد -->
     <section class="card">
       <div id="recorderBadge" class="recorder-badge saad">
-        أهلاً سعد — تسجيل سحب جديد
+        الحساب النشط: سعد (تسجيل سحب جديد)
       </div>
       <div class="form-stack">
         <input type="text" id="amountInput" inputmode="numeric" placeholder="أدخل المبلغ بالدينار (مثلاً: 25,000)" oninput="formatAmountInput(this)" />
@@ -608,6 +608,7 @@
       localStorage.setItem("watan_active_account", user);
       document.getElementById("loginScreen").style.display = "none";
       updateUserUI();
+      renderTable();
     }
 
     function logoutUser() {
@@ -737,6 +738,12 @@
     }
 
     function deleteTransaction(txId) {
+      const tx = (currentData.transactions || {})[txId];
+      if (!tx) return;
+      if (tx.user !== currentUser) {
+        alert("لا يمكنك حذف سحوبات الشريك الآخر؛ يمكنك حذف سجلاتك فقط.");
+        return;
+      }
       if (!confirm("هل أنت متأكد من حذف هذا السحب؟")) return;
       db.ref(`periods/${getPeriodKey()}/transactions/${txId}`).remove();
     }
@@ -765,7 +772,7 @@
         <div class="tx-row">
           <div class="tx-top">
             <span class="tx-amount">${formatIQD(tx.amount)}</span>
-            <button class="tx-del" data-html2canvas-ignore="true" onclick="deleteTransaction('${tx.id}')">✕</button>
+            ${currentUser === "saad" ? `<button class="tx-del" data-html2canvas-ignore="true" onclick="deleteTransaction('${tx.id}')">✕</button>` : ""}
           </div>
           ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ""}
           <div class="tx-time">${format12HourDate(tx.timestamp)}</div>
@@ -777,7 +784,7 @@
         <div class="tx-row">
           <div class="tx-top">
             <span class="tx-amount">${formatIQD(tx.amount)}</span>
-            <button class="tx-del" data-html2canvas-ignore="true" onclick="deleteTransaction('${tx.id}')">✕</button>
+            ${currentUser === "kanaan" ? `<button class="tx-del" data-html2canvas-ignore="true" onclick="deleteTransaction('${tx.id}')">✕</button>` : ""}
           </div>
           ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ""}
           <div class="tx-time">${format12HourDate(tx.timestamp)}</div>
