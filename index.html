@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#1e293b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="مكتبة وطن">
-    <link rel="icon" type="image/png" href="icon.png">
-    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/jpeg" href="IMG-20261213-WA0011.jpg">
+    <link rel="apple-touch-icon" href="IMG-20261213-WA0011.jpg">
     <style>
         :root {
             --primary: #2563eb;
@@ -361,9 +361,6 @@
 </div>
 
 <script>
-    // مستودع المزامنة السحابي المباشر (CORS-enabled) الخاص بسعد وكنعان
-    const BLOB_ID = '019b1710-2000-7000-8000-watan2026saad';
-    const API_URL = 'https://jsonblob.com/api/jsonBlob';
     let activeBlobUrl = localStorage.getItem('watan_blob_url') || 'https://jsonblob.com/api/jsonBlob/1317021948155486208';
 
     const NAMES = { p1: 'سعد', p2: 'كنعان' };
@@ -428,7 +425,6 @@
 
     async function pushCloudData(newLogs) {
         isUpdating = true;
-        // الحفظ المحلي الفوري أولاً حتى لا يضيع أي إدخال أبداً
         logs = newLogs;
         localStorage.setItem('watan_cached_logs', JSON.stringify(logs));
         render();
