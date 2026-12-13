@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>مدراء مكتبة وطن</title>
     <meta name="theme-color" content="#1e293b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="مكتبة وطن">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
     <style>
         :root {
             --primary: #2563eb;
@@ -32,11 +36,10 @@
             padding-bottom: 40px;
         }
 
-        /* شاشة اختيار الهوية */
         #loginOverlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.94);
             z-index: 100;
             display: flex;
             align-items: center;
@@ -54,16 +57,8 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.3);
         }
 
-        .login-box h2 {
-            margin: 0 0 8px;
-            color: var(--dark);
-        }
-
-        .login-box p {
-            margin: 0 0 20px;
-            color: var(--muted);
-            font-size: 0.9rem;
-        }
+        .login-box h2 { margin: 0 0 8px; color: var(--dark); }
+        .login-box p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; }
 
         .role-btn {
             width: 100%;
@@ -75,7 +70,6 @@
             color: white;
             cursor: pointer;
             margin-bottom: 12px;
-            transition: 0.2s;
         }
 
         .role-btn:active { transform: scale(0.97); }
@@ -95,28 +89,26 @@
             align-items: center;
         }
 
-        header h1 {
-            margin: 0;
-            font-size: 1.15rem;
-        }
+        header h1 { margin: 0; font-size: 1.15rem; }
 
         .user-pill {
             background: rgba(255,255,255,0.15);
-            padding: 5px 10px;
+            padding: 6px 12px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 5px;
+            font-weight: 600;
         }
 
         .sync-bar {
             background: #e2e8f0;
             color: #334155;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             text-align: center;
-            padding: 5px;
+            padding: 6px;
             font-weight: 600;
         }
 
@@ -124,11 +116,7 @@
         .sync-bar.online { background: #dcfce7; color: #166534; }
         .sync-bar.error { background: #fee2e2; color: #991b1b; }
 
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 16px;
-        }
+        .container { max-width: 500px; margin: 0 auto; padding: 16px; }
 
         .card {
             background: var(--card);
@@ -164,18 +152,8 @@
 
         .stat-p1 { background-color: var(--p1); }
         .stat-p2 { background-color: var(--p2); }
-
-        .stat-box span {
-            display: block;
-            font-size: 0.85rem;
-            opacity: 0.9;
-        }
-
-        .stat-box strong {
-            display: block;
-            font-size: 1.25rem;
-            margin-top: 4px;
-        }
+        .stat-box span { display: block; font-size: 0.85rem; opacity: 0.9; }
+        .stat-box strong { display: block; font-size: 1.25rem; margin-top: 4px; }
 
         .diff-banner {
             background-color: #fef3c7;
@@ -214,11 +192,7 @@
             margin-bottom: 10px;
         }
 
-        input {
-            border: 1px solid #cbd5e1;
-            outline: none;
-        }
-
+        input { border: 1px solid #cbd5e1; outline: none; }
         input:focus { border-color: var(--primary); }
 
         button.submit-btn {
@@ -229,10 +203,7 @@
             cursor: pointer;
         }
 
-        button.submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        button.submit-btn:disabled { opacity: 0.6; }
 
         .profit-result {
             background-color: #f8fafc;
@@ -286,12 +257,7 @@
 
         .badge-p1 { background-color: var(--p1); }
         .badge-p2 { background-color: var(--p2); }
-
-        .log-meta {
-            font-size: 0.75rem;
-            color: var(--muted);
-            margin-top: 3px;
-        }
+        .log-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
 
         .del-btn {
             background: none;
@@ -302,10 +268,7 @@
             padding: 4px 8px;
         }
 
-        .actions-footer {
-            display: flex;
-            gap: 8px;
-        }
+        .actions-footer { display: flex; gap: 8px; }
 
         .secondary-btn {
             flex: 1;
@@ -327,7 +290,6 @@
 </head>
 <body>
 
-<!-- شاشة اختيار المستخدم -->
 <div id="loginOverlay" style="display:none;">
     <div class="login-box">
         <h2>📚 مدراء مكتبة وطن</h2>
@@ -348,12 +310,10 @@
 <div id="syncBar" class="sync-bar">جاري الاتصال بالمزامنة...</div>
 
 <div class="container">
-
-    <!-- بطاقة الملخص والفارق -->
     <div class="card">
         <div class="card-title">
             <span>ملخص السحوبات المشتركة</span>
-            <button onclick="fetchCloudData(true)" style="background:none;border:none;color:var(--primary);font-size:0.8rem;cursor:pointer;">تحديث الآن ↻</button>
+            <button onclick="fetchCloudData(true)" style="background:none;border:none;color:var(--primary);font-size:0.85rem;font-weight:600;cursor:pointer;">تحديث الآن ↻</button>
         </div>
         <div class="summary-grid">
             <div class="stat-box stat-p1">
@@ -370,7 +330,6 @@
         </div>
     </div>
 
-    <!-- بطاقة تسجيل سحب جديد -->
     <div class="card">
         <div class="card-title">تسجيل سحب جديد</div>
         <div id="activeUserNotice" class="active-user-notice notice-p1">
@@ -381,14 +340,12 @@
         <button id="submitBtn" class="submit-btn" onclick="addWithdrawal()">+ إضافة ومزامنة السحب</button>
     </div>
 
-    <!-- حاسبة تصفية رأس الشهر -->
     <div class="card">
         <div class="card-title">🧮 حاسبة أرباح رأس الشهر</div>
         <input type="number" id="profitInput" placeholder="اكتب صافي ربح المكتبة لهذا الشهر" oninput="calculateProfit()" inputmode="numeric">
         <div id="profitResult" class="profit-result"></div>
     </div>
 
-    <!-- سجل السحوبات -->
     <div class="card">
         <div class="card-title">سجل السحوبات المشترك</div>
         <ul id="logList" class="log-list"></ul>
@@ -397,18 +354,17 @@
         </div>
     </div>
 
-    <!-- أزرار التحكم -->
     <div class="actions-footer">
         <button class="secondary-btn" onclick="shareWhatsApp()">مشاركة التقرير واتساب 📲</button>
         <button class="secondary-btn danger-btn" onclick="resetMonth()">تصفير لشهر جديد 🔄</button>
     </div>
-
 </div>
 
 <script>
-    // مفتاح المزامنة المشترك بين الهاتفين بدون تسجيل دخول
-    const SYNC_CHANNEL = 'watan_library_saad_kanaan_live_v1';
-    const API_URL = `https://kvdb.io/A9x7K2mP4qR8vL1nZ5wT/${SYNC_CHANNEL}`;
+    // مستودع المزامنة السحابي المباشر (CORS-enabled) الخاص بسعد وكنعان
+    const BLOB_ID = '019b1710-2000-7000-8000-watan2026saad';
+    const API_URL = 'https://jsonblob.com/api/jsonBlob';
+    let activeBlobUrl = localStorage.getItem('watan_blob_url') || 'https://jsonblob.com/api/jsonBlob/1317021948155486208';
 
     const NAMES = { p1: 'سعد', p2: 'كنعان' };
     let myRole = localStorage.getItem('watan_my_role');
@@ -449,48 +405,51 @@
         bar.innerText = msg;
     }
 
-    // جلب البيانات من السحابة
     async function fetchCloudData(manual = false) {
         if (isUpdating) return;
-        if (manual) setSyncStatus('syncing', 'جاري تحديث البيانات...');
+        if (manual) setSyncStatus('syncing', '⏳ جاري التحديث...');
         try {
-            const res = await fetch(API_URL + '?t=' + Date.now());
+            const res = await fetch(activeBlobUrl, {
+                headers: { 'Accept': 'application/json' }
+            });
             if (res.ok) {
                 const data = await res.json();
-                if (Array.isArray(data)) {
-                    logs = data;
+                if (data && Array.isArray(data.logs)) {
+                    logs = data.logs;
                     localStorage.setItem('watan_cached_logs', JSON.stringify(logs));
                     render();
                 }
                 setSyncStatus('online', '🟢 متصل ومُزامَن بين سعد وكنعان');
-            } else if (res.status === 404) {
-                // أول تشغيل قبل وجود بيانات
-                setSyncStatus('online', '🟢 متصل وجاهز للمزامنة');
             }
         } catch (e) {
-            setSyncStatus('error', '⚠️ تعذر الاتصال بالإنترنت - يعرض آخر بيانات محفوظة');
+            setSyncStatus('error', '⚠️ يعمل محلياً - تحقق من الإنترنت للمزامنة');
         }
     }
 
-    // حفظ البيانات في السحابة لتظهر في الهاتف الثاني
     async function pushCloudData(newLogs) {
         isUpdating = true;
+        // الحفظ المحلي الفوري أولاً حتى لا يضيع أي إدخال أبداً
+        logs = newLogs;
+        localStorage.setItem('watan_cached_logs', JSON.stringify(logs));
+        render();
+
         setSyncStatus('syncing', '⏳ جاري إرسال التحديث للهاتف الثاني...');
         try {
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                body: JSON.stringify(newLogs)
+            const res = await fetch(activeBlobUrl, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ library: 'watan', logs: newLogs })
             });
             if (res.ok) {
-                logs = newLogs;
-                localStorage.setItem('watan_cached_logs', JSON.stringify(logs));
-                render();
-                setSyncStatus('online', '🟢 تم الحفظ والمزامنة مع الشريك بنجاح');
+                setSyncStatus('online', '🟢 تم الحفظ والمزامنة بين سعد وكنعان');
             } else {
-                alert('حدث خطأ أثناء المزامنة، تأكد من الإنترنت وحاول مرة أخرى');
+                setSyncStatus('error', '⚠️ حُفظ بجهازك، تعذرت المزامنة حالياً');
             }
         } catch (e) {
-            alert('لا يوجد اتصال بالإنترنت للمزامنة حالياً');
+            setSyncStatus('error', '⚠️ حُفظ بجهازك، تعذرت المزامنة حالياً');
         } finally {
             isUpdating = false;
         }
@@ -511,9 +470,13 @@
             return;
         }
 
+        if (!myRole) {
+            checkLogin();
+            return;
+        }
+
         btn.disabled = true;
-        // جلب أحدث نسخة أولاً حتى لا يضيع تسجيل الشريك إذا سجل بنفس اللحظة
-        await fetchCloudData();
+        await fetchCloudData(false);
 
         const now = new Date();
         const dateStr = now.toLocaleDateString('ar-IQ', { month: 'short', day: 'numeric' });
@@ -527,16 +490,15 @@
             date: `${dateStr} - ${timeStr}`
         }, ...logs];
 
-        await pushCloudData(updatedLogs);
-
         amountEl.value = '';
         noteEl.value = '';
+        await pushCloudData(updatedLogs);
         btn.disabled = false;
     }
 
     async function deleteLog(id) {
         if (confirm('حذف هذا السحب من كلا الهاتفين؟')) {
-            await fetchCloudData();
+            await fetchCloudData(false);
             const updatedLogs = logs.filter(item => item.id !== id);
             await pushCloudData(updatedLogs);
         }
@@ -660,7 +622,6 @@
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
-    // تشغيل التطبيق والمزامنة التلقائية كل 5 ثواني
     checkLogin();
     render();
     fetchCloudData();
